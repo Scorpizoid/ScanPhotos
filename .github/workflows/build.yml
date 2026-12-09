@@ -1,6 +1,6 @@
 # Tests Scan Photos on Linux and builds the Windows version on GitHub's
 # Windows machines. Every run keeps the Windows zip as an artifact; a tag
-# like v1.0 also attaches it to a release of that name.
+# like v1.0 also attaches it to a release of that name (v1.0-beta: a pre-release).
 name: Build
 
 on:
@@ -85,6 +85,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          pre=""; case "$GITHUB_REF_NAME" in *-*) pre="--prerelease" ;; esac     # v1.0-beta: a pre-release
           gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || \
-            gh release create "$GITHUB_REF_NAME" --title "Scan Photos ${GITHUB_REF_NAME#v}" --notes "Windows: unzip and run Scan Photos.exe (see README.txt inside). Linux: see the README."
+            gh release create "$GITHUB_REF_NAME" $pre --title "Scan Photos ${GITHUB_REF_NAME#v}" --notes "Windows: unzip and run Scan Photos.exe (see README.txt inside). Linux: see the README."
           gh release upload "$GITHUB_REF_NAME" windows/ScanPhotos-*-Windows.zip --clobber
