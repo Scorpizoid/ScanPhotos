@@ -11,10 +11,10 @@ set PYVER=3.13.17
 set PY=%~dp0build\python\tools\python.exe
 if defined PYTHON_EXE set PY=%PYTHON_EXE%
 set ZIP=ScanPhotos-1.0-Windows.zip
+if not exist build mkdir build
 
 if not defined PYTHON_EXE if not exist "%PY%" (
   echo === Downloading Python %PYVER% ===
-  if not exist build mkdir build
   curl -L --fail -o build\python.zip https://api.nuget.org/v3-flatcontainer/python/%PYVER%/python.%PYVER%.nupkg || goto fail
   if not exist build\python mkdir build\python
   tar -xf build\python.zip -C build\python || goto fail
