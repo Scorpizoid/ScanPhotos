@@ -1,0 +1,39 @@
+Scan Photos is built from these parts, each under its own licence:
+
+  Python 3.13          PSF License                       python.org
+  PyQt6                GPL v3                            riverbankcomputing.com
+  Qt 6                 LGPL v3                           qt.io
+  NumPy                BSD 3-Clause                      numpy.org
+  SciPy                BSD 3-Clause                      scipy.org
+  Pillow               MIT-CMU (HPND)                    python-pillow.org
+  OpenCV               Apache License 2.0                opencv.org
+  pywin32              PSF License                       github.com/mhammond/pywin32
+  PyInstaller          GPL v2 with a bootloader exception (the .exe stub)  pyinstaller.org
+  YuNet face model     MIT License (below)               github.com/opencv/opencv_zoo
+
+Because PyQt6 is GPL v3, this program as a whole is distributed under the
+GNU General Public License version 3: www.gnu.org/licenses/gpl-3.0.html
+
+--- YuNet face detection model (models\face_detection_yunet_2023mar.onnx) ---
+
+MIT License
+
+Copyright (c) 2020 Shiqi Yu <shiqi.yu@gmail.com>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Scan Photos
+Name[fi]=Skannaa valokuvat
+GenericName=Photo scanner
+GenericName[fi]=Valokuvaskanneri
+Comment=Scan several photos at once; each is straightened, cropped and saved as its own file
+Comment[fi]=Skannaa monta valokuvaa kerralla; jokainen suoristetaan, rajataan ja tallennetaan omaksi tiedostokseen
+Exec=/usr/bin/python3 @APP@/photoscan.py
+Icon=scan-photos
+Terminal=false
+Categories=Graphics;Scanning;Photography;
+Keywords=scan;photo;scanner;crop;digitize;skannaa;valokuva;
