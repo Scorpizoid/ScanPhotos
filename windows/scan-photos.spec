@@ -5,13 +5,13 @@ import os
 src = os.path.abspath(os.path.join(SPECPATH, '..'))
 
 a = Analysis(
-    [os.path.join(src, 'photoscan.py')],
+    [os.path.join(SPECPATH, 'start.py')],          # starts photoscan; see start.py
     pathex=[src],
     datas=[(os.path.join(src, 'models', 'face_detection_yunet_2023mar.onnx'), 'models'),
            (os.path.join(src, 'models', 'LICENSE-YuNet.txt'), 'models'),
            (os.path.join(src, 'icons', 'scan-photos.png'), 'icons')],
-    hiddenimports=['wia', 'win32com.client', 'pythoncom', 'pywintypes'],
-    excludes=['tkinter', 'unittest', 'pydoc', 'matplotlib', 'IPython'],
+    hiddenimports=['photoscan', 'wia', 'win32com.client', 'pythoncom', 'pywintypes'],
+    excludes=['tkinter', 'matplotlib', 'IPython'],
 )
 # OpenCV's video library (ffmpeg, about 30 MB) is never used
 a.binaries = [b for b in a.binaries if 'opencv_videoio_ffmpeg' not in b[0].lower()]

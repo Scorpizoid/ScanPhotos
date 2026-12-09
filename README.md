@@ -70,13 +70,13 @@ Tested with a Canon CanoScan 5600F (SANE's genesys backend) at 300, 600 and 1200
 | `models/` | The YuNet face detection model (232 KB) and its licence |
 | `icons/` | The icon; `make_icon.py` draws it |
 | `install.sh`, `uninstall.sh`, `scan-photos.desktop` | The Linux installation |
-| `windows/` | The Windows build: `build.bat`, the PyInstaller recipe, pinned libraries, the README and licences for the zip |
+| `windows/` | The Windows build: `build.bat`, the PyInstaller recipe and its `start.py`, pinned libraries, the README and licences for the zip |
 | `tests/test_synthetic.py` | Checks photo finding on made-up scans |
 | `.github/workflows/build.yml` | Tests on Linux and builds the Windows zip on every push |
 
 ## Build the Windows version
 
-On a Windows PC, double-click `windows\build.bat`. The first time it downloads Python 3.13 and the libraries (about 200 MB) into `windows\build`, then builds `Scan Photos.exe` with PyInstaller, tests it on a made-up scan and packs `ScanPhotos-1.0-Windows.zip`.
+On a Windows PC, double-click `windows\build.bat`. The first time it downloads Python 3.13 and the libraries (about 200 MB) into `windows\build`, tests the code on a made-up scan, builds `Scan Photos.exe` with PyInstaller, tests that on the same scan and packs `ScanPhotos-1.0-Windows.zip`.
 
 GitHub Actions does the same on every push and keeps the zip as an artifact; pushing a tag like `v1.0` also attaches it to a release.
 
