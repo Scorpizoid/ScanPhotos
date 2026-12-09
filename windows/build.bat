@@ -44,7 +44,8 @@ goto fail
 
 echo === Packing %ZIP% ===
 if exist "%ZIP%" del "%ZIP%"
-powershell -NoProfile -Command "Compress-Archive -Path 'dist\Scan Photos' -DestinationPath '%ZIP%'" || goto fail
+rem (Python's zip: PowerShell's Compress-Archive writes \ into the paths, which breaks the zip standard)
+"%PY%" -c "import shutil; shutil.make_archive('%ZIP:~0,-4%', 'zip', 'dist', 'Scan Photos')" || goto fail
 echo.
 echo Done: %~dp0%ZIP%
 echo The program itself: %~dp0dist\Scan Photos\Scan Photos.exe

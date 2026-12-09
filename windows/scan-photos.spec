@@ -13,8 +13,10 @@ a = Analysis(
     hiddenimports=['photoscan', 'wia', 'win32com.client', 'pythoncom', 'pywintypes'],
     excludes=['tkinter', 'matplotlib', 'IPython'],
 )
-# OpenCV's video library (ffmpeg, about 30 MB) is never used
-a.binaries = [b for b in a.binaries if 'opencv_videoio_ffmpeg' not in b[0].lower()]
+# never used: OpenCV's video library (ffmpeg, about 30 MB) and Qt's software
+# OpenGL (20 MB; plain widgets draw without OpenGL)
+UNUSED = ('opencv_videoio_ffmpeg', 'opengl32sw.dll')
+a.binaries = [b for b in a.binaries if not any(u in b[0].lower() for u in UNUSED)]
 
 pyz = PYZ(a.pure)
 exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name='Scan Photos',
