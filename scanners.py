@@ -40,8 +40,12 @@ class Sane(_Base):
     def list(self):
         self.lister = QProcess(self)
         self.lister.finished.connect(self._listed)
-        self.lister.errorOccurred.connect(lambda _e: self.devices.emit([], 'scanimage is missing: sudo apt install sane-utils'))
+        self.lister.errorOccurred.connect(self._list_failed)
         self.lister.start('scanimage', ['-f', '%d\t%v %m%n'])
+
+    def _list_failed(self, error):
+        if error == QProcess.ProcessError.FailedToStart:     # not when stop() ends it
+            self.devices.emit([], 'scanimage is missing: sudo apt install sane-utils')
 
     def _listed(self):
         out = bytes(self.lister.readAllStandardOutput()).decode(errors='replace')

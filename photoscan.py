@@ -148,7 +148,7 @@ class Preview(QLabel):
         super().__init__('Lay the photos on the glass with a little space between them,\n'
                          'close the lid and press Scan.')
         self.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.setMinimumSize(360, 480)
+        self.setMinimumSize(240, 300)        # small enough for a 1366x768 laptop
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self.image = None
         self.photos = []
@@ -191,7 +191,7 @@ class Preview(QLabel):
 class Window(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle('Scan photos')
+        self.setWindowTitle('Scan Photos')
         self.cfg = configparser.ConfigParser()
         self.cfg.read(CONFIG)
         if not self.cfg.has_section('scan'):
@@ -258,7 +258,8 @@ class Window(QMainWindow):
         w = QWidget()
         w.setLayout(lay)
         self.setCentralWidget(w)
-        self.resize(640, 860)
+        avail = self.screen().availableGeometry()    # the screen minus the taskbar
+        self.resize(min(640, avail.width() - 40), min(860, avail.height() - 60))   # 60: title bar
 
         self.scan_btn.clicked.connect(self.scan)
         self.split_btn.clicked.connect(self.split_file)
