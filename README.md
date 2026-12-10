@@ -17,7 +17,7 @@ Digitize a box of old photos quickly: lay several photos on a flatbed scanner, p
 
 ## How it works
 
-- **Finding the photos:** on a 100 dpi copy of the scan, the lid's brightness is fitted as a smooth surface (the lamp is brighter in the middle). Anything that differs from it counts as photo: a colour cast, real darkening (deeper than the lid's own shading next to a photo), paper brighter than the lid, an outline, or the thin shadow a photo's edge casts. Photos that touch are split apart by eroding until they separate. The smallest rotated rectangle around each one gives its tilt and size.
+- **Finding the photos:** on a 100 dpi copy of the scan, the lid's colour is measured (a lid can scan neutral one day and yellowish the next) and its brightness is fitted as a smooth surface (the lamp is brighter in the middle). Anything that differs from it counts as photo: a colour cast, real darkening (deeper than the lid's own shading next to a photo), paper brighter than the lid, an outline, or the thin shadow a photo's edge casts. Photos that touch are split apart by eroding until they separate. The smallest rotated rectangle around each one gives its tilt and size.
 - **Exact edges:** each side is then looked at in the full-resolution scan, from 2.5 mm outside to 6 mm inside. Lines that look like lid are walked through until the photo starts, and the sharpest brightness jump there is the edge. White that is about equally deep on all four sides is the photo's own white border, and it's kept.
 - **Which way up:** each photo is tried in all four orientations, and OpenCV's [YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet) face detector looks for faces in each. It finds faces well only when they are about upright, so the orientation with the most sure faces (confidence 0.90 or more, eyes above the mouth) wins if it clearly beats the others. Tested on 57 real family photos: it turned the 3 that needed it, all correctly, and none of the 54 upright ones; for 13 it wasn't sure and left them as they were.
 
@@ -86,7 +86,7 @@ GitHub Actions does the same on every push and keeps the zip as an artifact; pus
 python3 tests/test_synthetic.py
 ```
 
-Five made-up photos (one with a white border, one passport-sized, tilted up to 7°, one against the glass edge) must come out within 1 mm of their size and 0.4° of straight; with uneven light, dust and a hair there must still be five; an empty lid must give none.
+Five made-up photos (one with a white border, one passport-sized, tilted up to 7°, one against the glass edge) must come out within 1 mm of their size and 0.4° of straight; with uneven light, dust and a hair there must still be five; an empty lid must give none; and on a yellowish lid the five must still come out at their sizes.
 
 ## Licence
 

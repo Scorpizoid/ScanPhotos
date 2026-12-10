@@ -109,17 +109,30 @@ def _min_area_rect(points):
 def lid_model(a):
     """The lid's brightness at every pixel (a smooth surface: the lamp is
     brighter in the middle) and its colour tint, fitted to the pixels that look
-    like lid: light, colourless and even, refined a few times without the
-    pixels that stand out. a: float RGB array."""
+    like lid: light, even and of the lid's colour, refined a few times without
+    the pixels that stand out. a: float RGB array."""
     lum = a.mean(axis=2)
     hgt, wid = lum.shape
     ys, xs = np.mgrid[0:hgt, 0:wid]
     x, y = xs / wid - 0.5, ys / hgt - 0.5
     terms = np.stack([np.ones_like(x), x, y, x * x, x * y, y * y,
                       x ** 3, x * x * y, x * y * y, y ** 3], axis=-1)
-    chroma = a.max(axis=2) - a.min(axis=2)
     grad = np.hypot(ndimage.sobel(lum, 0), ndimage.sobel(lum, 1)) / 8
-    keep = (chroma < 14) & (grad < 6) & (lum > 120)
+    smooth = (grad < 6) & (lum > 120)
+    # the lid's own colour: the commonest colour cast among smooth light
+    # pixels. Not plain grey: the 5600F's lid came out nearly neutral one day
+    # and yellowish (red +9, blue -11) the next, when 'colourless' found no
+    # lid at all and bright lid passed for photo paper
+    off = a - lum[..., None]
+    tint0 = np.zeros(3, np.float32)
+    if smooth.sum() > 100:
+        rb = np.round(off[smooth][:, [0, 2]] / 2).astype(np.int32)
+        vals, counts = np.unique(rb, axis=0, return_counts=True)
+        r, b = vals[counts.argmax()] * 2.0
+        tint0 = np.array([r, -r - b, b], np.float32)    # the three sum to 0
+    rel = off - tint0
+    chroma = rel.max(axis=2) - rel.min(axis=2)
+    keep = (chroma < 14) & smooth
     keep[::2, :] = False                                # every other row is plenty
     bg = None
     spread = 2.0
@@ -131,7 +144,8 @@ def lid_model(a):
         resid = lum - bg
         spread = 1.4826 * np.median(np.abs(resid[keep]))
         keep &= np.abs(resid) < max(3.0, 3 * spread)
-    if bg is None:                                       # hardly any lid showing: one colour
+    fitted = bg is not None
+    if not fitted:                                       # hardly any lid showing: one colour
         band = max(2, int(min(hgt, wid) * 0.03))
         edge_px = np.concatenate([lum[:band].ravel(), lum[-band:].ravel(),
                                   lum[:, :band].ravel(), lum[:, -band:].ravel()])
@@ -143,8 +157,10 @@ def lid_model(a):
         # glass it must not wander off (it did: down to 69 on a real scan)
         lo, hi = np.percentile(lum[keep], [1, 99])
         bg = np.clip(bg, lo - 2, hi + 2)
-    tint = np.median(a[keep] - lum[keep][:, None], axis=0) if keep.any() else np.zeros(3)
-    return bg, tint, float(spread), float(hi)
+    tint = np.median(a[keep] - lum[keep][:, None], axis=0) if keep.any() else tint0
+    # lid_top 255 when the surface couldn't be fitted: the 'brighter than the
+    # lid' test needs to know the lid, or it marks the lid's brighter parts
+    return bg, tint, float(spread), (float(hi) if fitted else 255.0)
 
 
 def detection_mask(small, darkest, frame):

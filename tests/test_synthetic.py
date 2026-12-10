@@ -5,7 +5,10 @@
    size, tilted 0-7 degrees, one against the glass edge. Each must come out
    the right size (within 1 mm), straight (0.4 degrees) and with its content;
 2. the same with uneven lamp light, dust and a hair: still five photos;
-3. an empty lid with the same light and dust: no photos.
+3. an empty lid with the same light and dust: no photos;
+4. scan 2 with a yellowish lid (red +9, blue -11, as a real CanoScan 5600F
+   scan had): still the five photos, each within 1.5 mm of its size (the
+   white-bordered one may lose its border, as under uneven light in 2).
 
     python tests/test_synthetic.py      exit code 0 = all passed
 """
@@ -125,6 +128,29 @@ def main():
     n = len(pf.find_photos(empty, DPI))
     print('3. empty lid: %d photos (want 0)' % n)
     ok &= n == 0
+
+    # 4. the whole of scan 2 warmer: the lid comes out yellowish, as it did on
+    # a real scan, where the lid wasn't recognised and bright lid passed for photo
+    warm = Image.fromarray(np.clip(np.asarray(hard, np.float32) * np.array([1.037, 1.0, 0.955]),
+                                   0, 255).astype(np.uint8))
+    found = pf.find_photos(warm, DPI)
+    good = len(found) == len(TRUTH)
+    for p in found:
+        cxmm, cymm = p.cx / DPI * 25.4, p.cy / DPI * 25.4
+        t = min(range(len(TRUTH)), key=lambda k: (TRUTH[k][2] - cxmm) ** 2 + (TRUTH[k][3] - cymm) ** 2)
+        w, h = TRUTH[t][:2]
+        sizes = [(w, h)]
+        if TRUTH[t][5].get('border'):
+            # its white border is only 4 levels brighter than the lid: under
+            # uneven or tinted light it passes for lid (so did the old code)
+            b = 2 * TRUTH[t][5]['border']
+            sizes.append((w - b, h - b))
+        wmm, hmm = p.w / DPI * 25.4, p.h / DPI * 25.4
+        fits = any(abs(wmm - sw) < 1.5 and abs(hmm - sh) < 1.5 for sw, sh in sizes)
+        good &= fits
+        print('   photo %d: %.1f x %.1f mm (truth %d x %d)  %s' % (t + 1, wmm, hmm, w, h, 'OK' if fits else 'BAD'))
+    print('4. yellowish lid: %d photos (want 5) %s' % (len(found), 'OK' if good else 'BAD'))
+    ok &= good
 
     print('crops in', out)
     print('ALL OK' if ok else 'PROBLEMS')
